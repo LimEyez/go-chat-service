@@ -1,0 +1,41 @@
+syntax = "proto3";
+package sso;
+
+option go_package = "github.com/limeyez/go-chat-service/sso";
+
+message TokenAndUserID {
+  string tkn = 1;//jwt
+  int32 sub = 2;//UserID
+}
+
+message AuthRequest {
+  TokenAndUserID auth_data = 1;
+}
+
+message AuthResponse {
+  //Empty
+}
+
+message LoginRequest {
+  string eml = 1;//email
+  string psd = 2;//password
+}
+
+message LoginResponse {
+  TokenAndUserID auth_data = 1;
+}
+
+message RegisterRequest {
+  string eml = 1;//email
+  string psd = 2;//password
+}
+
+message RegisterResponse {
+  int32 sub = 1;//UserID
+}
+
+service Sso {
+  rpc Auth(AuthRequest) returns (AuthResponse);
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+}
