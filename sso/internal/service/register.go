@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/limeyez/go-chat-service/sso/internal/repository"
+	"github.com/limeyez/go-chat-service/sso/internal/service/utils"
 )
 
 func Register(email string, password string) (int, error) {
@@ -12,7 +13,7 @@ func Register(email string, password string) (int, error) {
 		return 0, fmt.Errorf("ошибка регистрации: пользователь с email: \"%v\" уже существует", email)
 	}
 	//Хэширование пароля (соль уже внутри алгоритма)
-	hashedPassword, err := HashPassword(password)
+	hashedPassword, err := utils.HashPassword(password)
 	if err != nil {
 		return 0, err
 	}

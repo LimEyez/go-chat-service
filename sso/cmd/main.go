@@ -16,7 +16,7 @@ type ssoServiceServer struct {
 }
 
 func (*ssoServiceServer) Register(ctx context.Context, req *pb.RegisterRequest) (*pb.RegisterResponse, error) {
-	log.Printf("Попытка регистрации с данными: %v", req)
+	log.Printf("Регистрация пользователя с email: %v", req.Eml)
 
 	userId, err := service.Register(req.Eml, req.Psd)
 
@@ -29,16 +29,16 @@ func (*ssoServiceServer) Register(ctx context.Context, req *pb.RegisterRequest) 
 }
 
 func (*ssoServiceServer) Login(ctx context.Context, req *pb.LoginRequest) (*pb.LoginResponse, error) {
-	log.Printf("Попытка входа с данными: %v", req)
 
-	//Код входа
-
-	userId, token := 1, "thisistoken"
+	data, err := service.Login(req.Eml, req.Psd)
+	if err != nil {
+		return nil, err
+	}
 
 	return &pb.LoginResponse{
 		AuthData: &pb.TokenAndUserID{
-			Sub: int32(userId),
-			Tkn: token,
+			Sub: int32(data.UserId),
+			Tkn: data.Token,
 		},
 	}, nil
 }
@@ -55,14 +55,11 @@ func main() {
 	const PORT = ":50051"
 	listener, err := net.Listen("tcp", PORT)
 	if err != nil {
-		log.Fatalf("Ошибка запуска сервера: %v", err)
+		log.Fatalf("ошибка запуска сервера: %v", err)
 	}
-
 	grpcServer := grpc.NewServer()
 	pb.RegisterSsoServer(grpcServer, &ssoServiceServer{})
-
 	if err := grpcServer.Serve(listener); err != nil {
-		log.Fatalf("Ошибка запуска сервера: %v", err)
+		log.Fatalf("ошибка запуска сервера: %v", err)
 	}
-	log.Println("gRPC сервер запучщен на порту", PORT)
 }

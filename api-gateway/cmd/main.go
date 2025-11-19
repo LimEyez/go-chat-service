@@ -1,7 +1,7 @@
 package main
 
-import "github.com/limeyez/go-chat-service/api-gateway/internal/api"
+import "github.com/limeyez/go-chat-service/api-gateway/internal/handler"
 
 func main() {
-	api.Start()
+	handler.Start()
 }

@@ -1,9 +1,11 @@
 package service
 
 import (
-	"fmt"
+	"errors"
+	"log"
 
 	"github.com/limeyez/go-chat-service/sso/internal/repository"
+	"github.com/limeyez/go-chat-service/sso/internal/service/utils"
 )
 
 type LoginOutput struct {
@@ -16,16 +18,27 @@ func Login(email string, password string) (*LoginOutput, error) {
 	//Получение информации о пользователе по email из базы данных
 	userInfo, err := repository.GetUserByEmail(email)
 	if err != nil {
-		return nil, fmt.Errorf("ошибка получения информации о пользователе: %v", err)
+		log.Println(err)
+		return nil, errors.New("ошибка получения информации о пользователе")
 	}
-	//Проверка переданного пароля на валидность
-	passHash, err := HashPassword(password)
+	//!!!!!!!!!!!!!!!!Заглушка!!!!!!!!!!!!!!!!!!!!!!!!
+	hashPass, err := utils.HashPassword(password)
 	if err != nil {
-		return nil, fmt.Errorf("ошибка входа: %v", err)
+		log.Println(err)
+		return nil, errors.New("ошибка хэширования пароля в login (нужно будет удалить)")
 	}
-	if passHash != userInfo.PasswordHash {
-		return nil, fmt.Errorf("ошибка входа: пароль не действителен")
+	userInfo.PasswordHash = hashPass
+	//!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+	//Проверка пароля на валидность
+	if err = utils.ComparePassword(userInfo.PasswordHash, password); err != nil {
+		log.Println(err)
+		return nil, errors.New("ошибка входа: пароль не действителен")
 	}
-
-	return &LoginOutput{UserId: userInfo.ID, Token: GenerateToken(&userInfo.ID)}, nil
+	//Создаем токен Jwt
+	token, err := GenerateJWT(userInfo.ID)
+	if err != nil {
+		log.Println(err)
+		return nil, errors.New("ошибка генерации jwt")
+	}
+	return &LoginOutput{UserId: userInfo.ID, Token: token}, nil
 }
