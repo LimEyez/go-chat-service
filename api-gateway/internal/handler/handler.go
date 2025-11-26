@@ -2,7 +2,6 @@ package handler
 
 import (
 	"context"
-	"errors"
 	"log"
 	"net/http"
 	"time"
@@ -20,12 +19,29 @@ type JsonLogin struct {
 	Password string `json:"password" binding:"required"`
 }
 
+type JsonAuth struct {
+	UserId      int64  `json:"sub" binding:"required"`
+	AccessToken string `json:"tkn" binding:"required"`
+}
+
+type JsonRefresh struct {
+	DeviceId     string `json:"dId" binding:"required"`
+	RefreshToken string `json:"rTkn" binding:"required"`
+	Proof        string `json:"proof" binding:"required"`
+}
+
+const URL = "localhost:50051"
+
 // Start запускает Handler requests (обработчик запросов)
 func Start() {
 	//	Cозадем gin-роутер со стандартным промежуточным состоянием (логер и восстановление)
 	router := gin.Default()
 
 	router.POST("/login", loginHandler)
+
+	router.POST("/auth/access", authAccessHandler)
+
+	router.POST("/auth/refresh", authRefreshHandler)
 
 	// Start server on port 8080 (default)
 	// Server will listen on 0.0.0.0:8080 (localhost:8080 on Windows)
@@ -35,8 +51,7 @@ func Start() {
 // loginHandler обрабатывает вызов post /login
 func loginHandler(c *gin.Context) {
 
-	const URL = "localhost:50051"
-
+	//Создаем подключение к grpc серверу
 	client, ctx, conn, cancel, err := setupGrpcClient(c.Request.Context(), URL)
 	if err != nil {
 		log.Println(err)
@@ -57,18 +72,12 @@ func loginHandler(c *gin.Context) {
 		return
 	}
 
-	if utils.ContainsAny(json.Email, " ", "\t", "\n") {
-		err = errors.New("email содержит недопустимые символы")
-		log.Println(err)
-		c.JSON(
-			http.StatusBadRequest,
-			gin.H{"error": err},
-		)
-		return
-	}
+	//Опеределяем map для проверки строк переданных значений
+	strsForContainsAny := make(map[string]string)
+	strsForContainsAny["email"] = json.Email
+	strsForContainsAny["password"] = json.Password
 
-	if utils.ContainsAny(json.Password, " ", "\t", "\n") {
-		err = errors.New("password содержит недопустимые символы")
+	if err := utils.ContainsAny(&strsForContainsAny, " ", "\t", "\n"); err != nil {
 		log.Println(err)
 		c.JSON(
 			http.StatusBadRequest,
@@ -87,6 +96,105 @@ func loginHandler(c *gin.Context) {
 		)
 		return
 	}
+	c.JSON(http.StatusOK, data)
+}
+
+func authAccessHandler(c *gin.Context) {
+	//Создаем подключение к grpc серверу
+	client, ctx, conn, cancel, err := setupGrpcClient(c.Request.Context(), URL)
+	if err != nil {
+		log.Println(err)
+		c.JSON(
+			http.StatusBadGateway,
+			gin.H{"error": "ошибка подключения к сервису входа"},
+		)
+		return
+	}
+	defer conn.Close()
+	defer cancel()
+
+	//Проверка на наличие правильного json на входе
+	var json JsonAuth
+	if err := c.ShouldBindJSON(&json); err != nil {
+		c.JSON(http.StatusBadRequest, err.Error())
+		log.Println(err)
+		return
+	}
+
+	//Опеределяем map для проверки строк переданных значений
+	strsForContainsAny := make(map[string]string)
+	strsForContainsAny["token"] = json.AccessToken
+
+	if err := utils.ContainsAny(&strsForContainsAny, " ", "\t", "\n"); err != nil {
+		log.Println(err)
+		c.JSON(
+			http.StatusBadRequest,
+			gin.H{"error": err},
+		)
+		return
+	}
+
+	//Получаем результат аутентификации
+	data, err := client.Auth(ctx, &pb.AuthRequest{ATkn: json.AccessToken})
+	if err != nil {
+		log.Println(err)
+		c.JSON(
+			http.StatusUnauthorized,
+			gin.H{"error": err},
+		)
+		return
+	}
+	c.JSON(http.StatusOK, data)
+}
+
+// Обаботчик запроса на обновление access токена
+func authRefreshHandler(c *gin.Context) {
+	//Создаем подключение к grpc серверу
+	client, ctx, conn, cancel, err := setupGrpcClient(c.Request.Context(), URL)
+	if err != nil {
+		log.Println(err)
+		c.JSON(
+			http.StatusBadGateway,
+			gin.H{"error": "ошибка подключения к сервису входа"},
+		)
+		return
+	}
+	defer conn.Close()
+	defer cancel()
+
+	//Проверка на наличие правильного json на входе
+	var json JsonRefresh
+	if err := c.ShouldBindJSON(&json); err != nil {
+		c.JSON(http.StatusBadRequest, err.Error())
+		log.Println(err)
+		return
+	}
+
+	//Опеределяем map для проверки строк переданных значений
+	strsForContainsAny := make(map[string]string)
+	strsForContainsAny["token"] = json.RefreshToken
+
+	if err := utils.ContainsAny(&strsForContainsAny, " ", "\t", "\n"); err != nil {
+		log.Println(err)
+		c.JSON(
+			http.StatusBadRequest,
+			gin.H{"error": err},
+		)
+		return
+	}
+
+	//Получаем результат аутентификации
+	userAgent := c.GetHeader("User-Agent")
+	data, err := client.Refresh(ctx, &pb.RotateRefreshRequest{DId: json.DeviceId, RTkn: json.RefreshToken, Proof: json.Proof, UAg: userAgent})
+	log.Println(err)
+	if err != nil {
+		c.JSON(
+			http.StatusUnauthorized,
+			gin.H{"error": err},
+		)
+		return
+	}
+
 	c.JSON(http.StatusOK, data)
 }
 

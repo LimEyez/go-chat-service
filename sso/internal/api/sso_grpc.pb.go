@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	Sso_Auth_FullMethodName     = "/sso.Sso/Auth"
+	Sso_Refresh_FullMethodName  = "/sso.Sso/Refresh"
 	Sso_Login_FullMethodName    = "/sso.Sso/Login"
 	Sso_Register_FullMethodName = "/sso.Sso/Register"
 )
@@ -29,6 +30,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type SsoClient interface {
 	Auth(ctx context.Context, in *AuthRequest, opts ...grpc.CallOption) (*AuthResponse, error)
+	Refresh(ctx context.Context, in *RotateRefreshRequest, opts ...grpc.CallOption) (*RotateRefreshResponse, error)
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginResponse, error)
 	Register(ctx context.Context, in *RegisterRequest, opts ...grpc.CallOption) (*RegisterResponse, error)
 }
@@ -45,6 +47,16 @@ func (c *ssoClient) Auth(ctx context.Context, in *AuthRequest, opts ...grpc.Call
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AuthResponse)
 	err := c.cc.Invoke(ctx, Sso_Auth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *ssoClient) Refresh(ctx context.Context, in *RotateRefreshRequest, opts ...grpc.CallOption) (*RotateRefreshResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RotateRefreshResponse)
+	err := c.cc.Invoke(ctx, Sso_Refresh_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -76,6 +88,7 @@ func (c *ssoClient) Register(ctx context.Context, in *RegisterRequest, opts ...g
 // for forward compatibility.
 type SsoServer interface {
 	Auth(context.Context, *AuthRequest) (*AuthResponse, error)
+	Refresh(context.Context, *RotateRefreshRequest) (*RotateRefreshResponse, error)
 	Login(context.Context, *LoginRequest) (*LoginResponse, error)
 	Register(context.Context, *RegisterRequest) (*RegisterResponse, error)
 	mustEmbedUnimplementedSsoServer()
@@ -90,6 +103,9 @@ type UnimplementedSsoServer struct{}
 
 func (UnimplementedSsoServer) Auth(context.Context, *AuthRequest) (*AuthResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Auth not implemented")
+}
+func (UnimplementedSsoServer) Refresh(context.Context, *RotateRefreshRequest) (*RotateRefreshResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Refresh not implemented")
 }
 func (UnimplementedSsoServer) Login(context.Context, *LoginRequest) (*LoginResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Login not implemented")
@@ -132,6 +148,24 @@ func _Sso_Auth_Handler(srv interface{}, ctx context.Context, dec func(interface{
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(SsoServer).Auth(ctx, req.(*AuthRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Sso_Refresh_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RotateRefreshRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SsoServer).Refresh(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Sso_Refresh_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SsoServer).Refresh(ctx, req.(*RotateRefreshRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -182,6 +216,10 @@ var Sso_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Auth",
 			Handler:    _Sso_Auth_Handler,
+		},
+		{
+			MethodName: "Refresh",
+			Handler:    _Sso_Refresh_Handler,
 		},
 		{
 			MethodName: "Login",

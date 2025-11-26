@@ -8,8 +8,9 @@ import (
 )
 
 func Register(email string, password string) (int, error) {
+	userRepository := repository.NewUserRepository()
 	//Проверка на то, есть ли уже пользователь с переданным email;
-	if repository.CheckUserByEmail(email) {
+	if userRepository.CheckUserByEmail(email) {
 		return 0, fmt.Errorf("ошибка регистрации: пользователь с email: \"%v\" уже существует", email)
 	}
 	//Хэширование пароля (соль уже внутри алгоритма)
@@ -18,7 +19,7 @@ func Register(email string, password string) (int, error) {
 		return 0, err
 	}
 	//Добавление пользователя в DB
-	userID, err := repository.AddUser(email, hashedPassword)
+	userID, err := userRepository.AddUser(email, hashedPassword)
 	if err != nil {
 		return 0, err
 	}

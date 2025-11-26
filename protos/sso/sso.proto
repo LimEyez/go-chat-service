@@ -3,26 +3,37 @@ package sso;
 
 option go_package = "github.com/limeyez/go-chat-service/sso";
 
-message TokenAndUserID {
-  string tkn = 1;//jwt
-  int32 sub = 2;//UserID
-}
-
 message AuthRequest {
-  TokenAndUserID auth_data = 1;
+  string a_tkn = 1;//access token
 }
 
 message AuthResponse {
-  //Empty
+  int64 u_id = 1; //user id 
+}
+
+message RotateRefreshRequest {
+  string u_ag = 1; //user agent
+  string d_id = 2; //deviceID
+  string proof = 3; //device secret
+  string r_tkn = 4;//refresh token
+}
+
+message RotateRefreshResponse {
+  string a_tkn = 1;//access token
+  string r_tkn = 2;//refresh token
+  string d_sec = 3; // device secret
 }
 
 message LoginRequest {
   string eml = 1;//email
   string psd = 2;//password
+  string d_id = 3;//deviceId
 }
 
 message LoginResponse {
-  TokenAndUserID auth_data = 1;
+  string a_tkn = 1;//access token
+  string r_tkn = 2;//refresh token
+  string d_sec = 3;//device secret
 }
 
 message RegisterRequest {
@@ -36,6 +47,7 @@ message RegisterResponse {
 
 service Sso {
   rpc Auth(AuthRequest) returns (AuthResponse);
+  rpc Refresh(RotateRefreshRequest) returns (RotateRefreshResponse);
   rpc Login(LoginRequest) returns (LoginResponse);
   rpc Register(RegisterRequest) returns (RegisterResponse);
 }

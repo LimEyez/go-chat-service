@@ -6,7 +6,7 @@ import (
 	"net"
 
 	pb "github.com/limeyez/go-chat-service/sso/internal/api"
-	sso "github.com/limeyez/go-chat-service/sso/internal/api"
+	"github.com/limeyez/go-chat-service/sso/internal/auth"
 	"github.com/limeyez/go-chat-service/sso/internal/service"
 	"google.golang.org/grpc"
 )
@@ -23,32 +23,45 @@ func (*ssoServiceServer) Register(ctx context.Context, req *pb.RegisterRequest) 
 	if err != nil {
 		return nil, err
 	}
-	return &sso.RegisterResponse{
+	return &pb.RegisterResponse{
 		Sub: int32(userId),
 	}, nil
 }
 
+// Login - aвторизация по почте и паролю
 func (*ssoServiceServer) Login(ctx context.Context, req *pb.LoginRequest) (*pb.LoginResponse, error) {
 
-	data, err := service.Login(req.Eml, req.Psd)
+	data, err := service.Login(req.Eml, req.Psd, req.DId)
 	if err != nil {
 		return nil, err
 	}
 
-	return &pb.LoginResponse{
-		AuthData: &pb.TokenAndUserID{
-			Sub: int32(data.UserId),
-			Tkn: data.Token,
-		},
-	}, nil
+	return &pb.LoginResponse{ATkn: data.AccessToken, RTkn: data.Refreshtoken, DSec: data.DeviceSecret}, nil
 }
 
+// AuthAccess - аутентификация по access токену
 func (*ssoServiceServer) Auth(ctx context.Context, req *pb.AuthRequest) (*pb.AuthResponse, error) {
-	log.Printf("Аутентификация пользователя с данными: %v", req)
 
-	//Код аутентификации
+	userId, err := service.Auth(auth.AccessToken{TokenStr: req.ATkn})
+	if err != nil {
+		return nil, err
+	}
 
-	return &pb.AuthResponse{}, nil
+	return &pb.AuthResponse{UId: userId}, nil
+}
+
+// AuthRefresh - аутентификация по refresh токену
+func (*ssoServiceServer) Refresh(ctx context.Context, req *pb.RotateRefreshRequest) (*pb.RotateRefreshResponse, error) {
+	data, err := service.RotateRefreshToken(req.Proof, req.DId, auth.RefreshToken{TokenStr: req.RTkn})
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.RotateRefreshResponse{
+		ATkn: data.ATkn,
+		RTkn: data.RTkn,
+		DSec: data.DSec,
+	}, nil
 }
 
 func main() {

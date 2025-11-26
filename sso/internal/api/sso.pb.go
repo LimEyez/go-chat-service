@@ -21,68 +21,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type TokenAndUserID struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Tkn           string                 `protobuf:"bytes,1,opt,name=tkn,proto3" json:"tkn,omitempty"`  //jwt
-	Sub           int32                  `protobuf:"varint,2,opt,name=sub,proto3" json:"sub,omitempty"` //UserID
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *TokenAndUserID) Reset() {
-	*x = TokenAndUserID{}
-	mi := &file_sso_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TokenAndUserID) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TokenAndUserID) ProtoMessage() {}
-
-func (x *TokenAndUserID) ProtoReflect() protoreflect.Message {
-	mi := &file_sso_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TokenAndUserID.ProtoReflect.Descriptor instead.
-func (*TokenAndUserID) Descriptor() ([]byte, []int) {
-	return file_sso_proto_rawDescGZIP(), []int{0}
-}
-
-func (x *TokenAndUserID) GetTkn() string {
-	if x != nil {
-		return x.Tkn
-	}
-	return ""
-}
-
-func (x *TokenAndUserID) GetSub() int32 {
-	if x != nil {
-		return x.Sub
-	}
-	return 0
-}
-
 type AuthRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	AuthData      *TokenAndUserID        `protobuf:"bytes,1,opt,name=auth_data,json=authData,proto3" json:"auth_data,omitempty"`
+	ATkn          string                 `protobuf:"bytes,1,opt,name=a_tkn,json=aTkn,proto3" json:"a_tkn,omitempty"` //access token
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AuthRequest) Reset() {
 	*x = AuthRequest{}
-	mi := &file_sso_proto_msgTypes[1]
+	mi := &file_sso_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -94,7 +42,7 @@ func (x *AuthRequest) String() string {
 func (*AuthRequest) ProtoMessage() {}
 
 func (x *AuthRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sso_proto_msgTypes[1]
+	mi := &file_sso_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -107,25 +55,26 @@ func (x *AuthRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthRequest.ProtoReflect.Descriptor instead.
 func (*AuthRequest) Descriptor() ([]byte, []int) {
-	return file_sso_proto_rawDescGZIP(), []int{1}
+	return file_sso_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *AuthRequest) GetAuthData() *TokenAndUserID {
+func (x *AuthRequest) GetATkn() string {
 	if x != nil {
-		return x.AuthData
+		return x.ATkn
 	}
-	return nil
+	return ""
 }
 
 type AuthResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
+	UId           int64                  `protobuf:"varint,1,opt,name=u_id,json=uId,proto3" json:"u_id,omitempty"` //user id
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AuthResponse) Reset() {
 	*x = AuthResponse{}
-	mi := &file_sso_proto_msgTypes[2]
+	mi := &file_sso_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -137,7 +86,7 @@ func (x *AuthResponse) String() string {
 func (*AuthResponse) ProtoMessage() {}
 
 func (x *AuthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sso_proto_msgTypes[2]
+	mi := &file_sso_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -150,20 +99,156 @@ func (x *AuthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthResponse.ProtoReflect.Descriptor instead.
 func (*AuthResponse) Descriptor() ([]byte, []int) {
+	return file_sso_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AuthResponse) GetUId() int64 {
+	if x != nil {
+		return x.UId
+	}
+	return 0
+}
+
+type RotateRefreshRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UAg           string                 `protobuf:"bytes,1,opt,name=u_ag,json=uAg,proto3" json:"u_ag,omitempty"`    //user agent
+	DId           string                 `protobuf:"bytes,2,opt,name=d_id,json=dId,proto3" json:"d_id,omitempty"`    //deviceID
+	RTkn          string                 `protobuf:"bytes,4,opt,name=r_tkn,json=rTkn,proto3" json:"r_tkn,omitempty"` //refresh token
+	Proof         string                 `protobuf:"bytes,3,opt,name=proof,proto3" json:"proof,omitempty"`           //user id
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RotateRefreshRequest) Reset() {
+	*x = RotateRefreshRequest{}
+	mi := &file_sso_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateRefreshRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateRefreshRequest) ProtoMessage() {}
+
+func (x *RotateRefreshRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sso_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RotateRefreshRequest.ProtoReflect.Descriptor instead.
+func (*RotateRefreshRequest) Descriptor() ([]byte, []int) {
 	return file_sso_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *RotateRefreshRequest) GetUAg() string {
+	if x != nil {
+		return x.UAg
+	}
+	return ""
+}
+
+func (x *RotateRefreshRequest) GetDId() string {
+	if x != nil {
+		return x.DId
+	}
+	return ""
+}
+
+func (x *RotateRefreshRequest) GetRTkn() string {
+	if x != nil {
+		return x.RTkn
+	}
+	return ""
+}
+
+func (x *RotateRefreshRequest) GetProof() string {
+	if x != nil {
+		return x.Proof
+	}
+	return ""
+}
+
+type RotateRefreshResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ATkn          string                 `protobuf:"bytes,1,opt,name=a_tkn,json=aTkn,proto3" json:"a_tkn,omitempty"` //access token
+	RTkn          string                 `protobuf:"bytes,2,opt,name=r_tkn,json=rTkn,proto3" json:"r_tkn,omitempty"` //refresh token
+	DSec          string                 `protobuf:"bytes,3,opt,name=d_sec,json=dSec,proto3" json:"d_sec,omitempty"` // device secret
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RotateRefreshResponse) Reset() {
+	*x = RotateRefreshResponse{}
+	mi := &file_sso_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateRefreshResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateRefreshResponse) ProtoMessage() {}
+
+func (x *RotateRefreshResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sso_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RotateRefreshResponse.ProtoReflect.Descriptor instead.
+func (*RotateRefreshResponse) Descriptor() ([]byte, []int) {
+	return file_sso_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *RotateRefreshResponse) GetATkn() string {
+	if x != nil {
+		return x.ATkn
+	}
+	return ""
+}
+
+func (x *RotateRefreshResponse) GetRTkn() string {
+	if x != nil {
+		return x.RTkn
+	}
+	return ""
+}
+
+func (x *RotateRefreshResponse) GetDSec() string {
+	if x != nil {
+		return x.DSec
+	}
+	return ""
 }
 
 type LoginRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Eml           string                 `protobuf:"bytes,1,opt,name=eml,proto3" json:"eml,omitempty"` //email
-	Psd           string                 `protobuf:"bytes,2,opt,name=psd,proto3" json:"psd,omitempty"` //password
+	Eml           string                 `protobuf:"bytes,1,opt,name=eml,proto3" json:"eml,omitempty"`            //email
+	Psd           string                 `protobuf:"bytes,2,opt,name=psd,proto3" json:"psd,omitempty"`            //password
+	DId           string                 `protobuf:"bytes,3,opt,name=d_id,json=dId,proto3" json:"d_id,omitempty"` //deviceId
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LoginRequest) Reset() {
 	*x = LoginRequest{}
-	mi := &file_sso_proto_msgTypes[3]
+	mi := &file_sso_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -175,7 +260,7 @@ func (x *LoginRequest) String() string {
 func (*LoginRequest) ProtoMessage() {}
 
 func (x *LoginRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sso_proto_msgTypes[3]
+	mi := &file_sso_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -188,7 +273,7 @@ func (x *LoginRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginRequest.ProtoReflect.Descriptor instead.
 func (*LoginRequest) Descriptor() ([]byte, []int) {
-	return file_sso_proto_rawDescGZIP(), []int{3}
+	return file_sso_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *LoginRequest) GetEml() string {
@@ -205,16 +290,25 @@ func (x *LoginRequest) GetPsd() string {
 	return ""
 }
 
+func (x *LoginRequest) GetDId() string {
+	if x != nil {
+		return x.DId
+	}
+	return ""
+}
+
 type LoginResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	AuthData      *TokenAndUserID        `protobuf:"bytes,1,opt,name=auth_data,json=authData,proto3" json:"auth_data,omitempty"`
+	ATkn          string                 `protobuf:"bytes,1,opt,name=a_tkn,json=aTkn,proto3" json:"a_tkn,omitempty"` //access token
+	RTkn          string                 `protobuf:"bytes,2,opt,name=r_tkn,json=rTkn,proto3" json:"r_tkn,omitempty"` //refresh token
+	DSec          string                 `protobuf:"bytes,3,opt,name=d_sec,json=dSec,proto3" json:"d_sec,omitempty"` //device secret
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LoginResponse) Reset() {
 	*x = LoginResponse{}
-	mi := &file_sso_proto_msgTypes[4]
+	mi := &file_sso_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -226,7 +320,7 @@ func (x *LoginResponse) String() string {
 func (*LoginResponse) ProtoMessage() {}
 
 func (x *LoginResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sso_proto_msgTypes[4]
+	mi := &file_sso_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -239,14 +333,28 @@ func (x *LoginResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoginResponse.ProtoReflect.Descriptor instead.
 func (*LoginResponse) Descriptor() ([]byte, []int) {
-	return file_sso_proto_rawDescGZIP(), []int{4}
+	return file_sso_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *LoginResponse) GetAuthData() *TokenAndUserID {
+func (x *LoginResponse) GetATkn() string {
 	if x != nil {
-		return x.AuthData
+		return x.ATkn
 	}
-	return nil
+	return ""
+}
+
+func (x *LoginResponse) GetRTkn() string {
+	if x != nil {
+		return x.RTkn
+	}
+	return ""
+}
+
+func (x *LoginResponse) GetDSec() string {
+	if x != nil {
+		return x.DSec
+	}
+	return ""
 }
 
 type RegisterRequest struct {
@@ -259,7 +367,7 @@ type RegisterRequest struct {
 
 func (x *RegisterRequest) Reset() {
 	*x = RegisterRequest{}
-	mi := &file_sso_proto_msgTypes[5]
+	mi := &file_sso_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -271,7 +379,7 @@ func (x *RegisterRequest) String() string {
 func (*RegisterRequest) ProtoMessage() {}
 
 func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sso_proto_msgTypes[5]
+	mi := &file_sso_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -284,7 +392,7 @@ func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterRequest.ProtoReflect.Descriptor instead.
 func (*RegisterRequest) Descriptor() ([]byte, []int) {
-	return file_sso_proto_rawDescGZIP(), []int{5}
+	return file_sso_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RegisterRequest) GetEml() string {
@@ -310,7 +418,7 @@ type RegisterResponse struct {
 
 func (x *RegisterResponse) Reset() {
 	*x = RegisterResponse{}
-	mi := &file_sso_proto_msgTypes[6]
+	mi := &file_sso_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -322,7 +430,7 @@ func (x *RegisterResponse) String() string {
 func (*RegisterResponse) ProtoMessage() {}
 
 func (x *RegisterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sso_proto_msgTypes[6]
+	mi := &file_sso_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -335,7 +443,7 @@ func (x *RegisterResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterResponse.ProtoReflect.Descriptor instead.
 func (*RegisterResponse) Descriptor() ([]byte, []int) {
-	return file_sso_proto_rawDescGZIP(), []int{6}
+	return file_sso_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *RegisterResponse) GetSub() int32 {
@@ -349,25 +457,36 @@ var File_sso_proto protoreflect.FileDescriptor
 
 const file_sso_proto_rawDesc = "" +
 	"\n" +
-	"\tsso.proto\x12\x03sso\"4\n" +
-	"\x0eTokenAndUserID\x12\x10\n" +
-	"\x03tkn\x18\x01 \x01(\tR\x03tkn\x12\x10\n" +
-	"\x03sub\x18\x02 \x01(\x05R\x03sub\"?\n" +
-	"\vAuthRequest\x120\n" +
-	"\tauth_data\x18\x01 \x01(\v2\x13.sso.TokenAndUserIDR\bauthData\"\x0e\n" +
-	"\fAuthResponse\"2\n" +
+	"\tsso.proto\x12\x03sso\"\"\n" +
+	"\vAuthRequest\x12\x13\n" +
+	"\x05a_tkn\x18\x01 \x01(\tR\x04aTkn\"!\n" +
+	"\fAuthResponse\x12\x11\n" +
+	"\x04u_id\x18\x01 \x01(\x03R\x03uId\"g\n" +
+	"\x14RotateRefreshRequest\x12\x11\n" +
+	"\x04u_ag\x18\x01 \x01(\tR\x03uAg\x12\x11\n" +
+	"\x04d_id\x18\x02 \x01(\tR\x03dId\x12\x13\n" +
+	"\x05r_tkn\x18\x04 \x01(\tR\x04rTkn\x12\x14\n" +
+	"\x05proof\x18\x03 \x01(\tR\x05proof\"V\n" +
+	"\x15RotateRefreshResponse\x12\x13\n" +
+	"\x05a_tkn\x18\x01 \x01(\tR\x04aTkn\x12\x13\n" +
+	"\x05r_tkn\x18\x02 \x01(\tR\x04rTkn\x12\x13\n" +
+	"\x05d_sec\x18\x03 \x01(\tR\x04dSec\"E\n" +
 	"\fLoginRequest\x12\x10\n" +
 	"\x03eml\x18\x01 \x01(\tR\x03eml\x12\x10\n" +
-	"\x03psd\x18\x02 \x01(\tR\x03psd\"A\n" +
-	"\rLoginResponse\x120\n" +
-	"\tauth_data\x18\x01 \x01(\v2\x13.sso.TokenAndUserIDR\bauthData\"5\n" +
+	"\x03psd\x18\x02 \x01(\tR\x03psd\x12\x11\n" +
+	"\x04d_id\x18\x03 \x01(\tR\x03dId\"N\n" +
+	"\rLoginResponse\x12\x13\n" +
+	"\x05a_tkn\x18\x01 \x01(\tR\x04aTkn\x12\x13\n" +
+	"\x05r_tkn\x18\x02 \x01(\tR\x04rTkn\x12\x13\n" +
+	"\x05d_sec\x18\x03 \x01(\tR\x04dSec\"5\n" +
 	"\x0fRegisterRequest\x12\x10\n" +
 	"\x03eml\x18\x01 \x01(\tR\x03eml\x12\x10\n" +
 	"\x03psd\x18\x02 \x01(\tR\x03psd\"$\n" +
 	"\x10RegisterResponse\x12\x10\n" +
-	"\x03sub\x18\x01 \x01(\x05R\x03sub2\x9b\x01\n" +
+	"\x03sub\x18\x01 \x01(\x05R\x03sub2\xdd\x01\n" +
 	"\x03Sso\x12+\n" +
-	"\x04Auth\x12\x10.sso.AuthRequest\x1a\x11.sso.AuthResponse\x12.\n" +
+	"\x04Auth\x12\x10.sso.AuthRequest\x1a\x11.sso.AuthResponse\x12@\n" +
+	"\aRefresh\x12\x19.sso.RotateRefreshRequest\x1a\x1a.sso.RotateRefreshResponse\x12.\n" +
 	"\x05Login\x12\x11.sso.LoginRequest\x1a\x12.sso.LoginResponse\x127\n" +
 	"\bRegister\x12\x14.sso.RegisterRequest\x1a\x15.sso.RegisterResponseB(Z&github.com/limeyez/go-chat-service/ssob\x06proto3"
 
@@ -383,30 +502,31 @@ func file_sso_proto_rawDescGZIP() []byte {
 	return file_sso_proto_rawDescData
 }
 
-var file_sso_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_sso_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_sso_proto_goTypes = []any{
-	(*TokenAndUserID)(nil),   // 0: sso.TokenAndUserID
-	(*AuthRequest)(nil),      // 1: sso.AuthRequest
-	(*AuthResponse)(nil),     // 2: sso.AuthResponse
-	(*LoginRequest)(nil),     // 3: sso.LoginRequest
-	(*LoginResponse)(nil),    // 4: sso.LoginResponse
-	(*RegisterRequest)(nil),  // 5: sso.RegisterRequest
-	(*RegisterResponse)(nil), // 6: sso.RegisterResponse
+	(*AuthRequest)(nil),           // 0: sso.AuthRequest
+	(*AuthResponse)(nil),          // 1: sso.AuthResponse
+	(*RotateRefreshRequest)(nil),  // 2: sso.RotateRefreshRequest
+	(*RotateRefreshResponse)(nil), // 3: sso.RotateRefreshResponse
+	(*LoginRequest)(nil),          // 4: sso.LoginRequest
+	(*LoginResponse)(nil),         // 5: sso.LoginResponse
+	(*RegisterRequest)(nil),       // 6: sso.RegisterRequest
+	(*RegisterResponse)(nil),      // 7: sso.RegisterResponse
 }
 var file_sso_proto_depIdxs = []int32{
-	0, // 0: sso.AuthRequest.auth_data:type_name -> sso.TokenAndUserID
-	0, // 1: sso.LoginResponse.auth_data:type_name -> sso.TokenAndUserID
-	1, // 2: sso.Sso.Auth:input_type -> sso.AuthRequest
-	3, // 3: sso.Sso.Login:input_type -> sso.LoginRequest
-	5, // 4: sso.Sso.Register:input_type -> sso.RegisterRequest
-	2, // 5: sso.Sso.Auth:output_type -> sso.AuthResponse
-	4, // 6: sso.Sso.Login:output_type -> sso.LoginResponse
-	6, // 7: sso.Sso.Register:output_type -> sso.RegisterResponse
-	5, // [5:8] is the sub-list for method output_type
-	2, // [2:5] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	0, // 0: sso.Sso.Auth:input_type -> sso.AuthRequest
+	2, // 1: sso.Sso.Refresh:input_type -> sso.RotateRefreshRequest
+	4, // 2: sso.Sso.Login:input_type -> sso.LoginRequest
+	6, // 3: sso.Sso.Register:input_type -> sso.RegisterRequest
+	1, // 4: sso.Sso.Auth:output_type -> sso.AuthResponse
+	3, // 5: sso.Sso.Refresh:output_type -> sso.RotateRefreshResponse
+	5, // 6: sso.Sso.Login:output_type -> sso.LoginResponse
+	7, // 7: sso.Sso.Register:output_type -> sso.RegisterResponse
+	4, // [4:8] is the sub-list for method output_type
+	0, // [0:4] is the sub-list for method input_type
+	0, // [0:0] is the sub-list for extension type_name
+	0, // [0:0] is the sub-list for extension extendee
+	0, // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_sso_proto_init() }
@@ -420,7 +540,7 @@ func file_sso_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sso_proto_rawDesc), len(file_sso_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

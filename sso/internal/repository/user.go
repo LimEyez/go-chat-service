@@ -11,8 +11,16 @@ type User struct {
 	PasswordHash string
 }
 
+type UserRepository struct {
+	//Db
+}
+
+func NewUserRepository() *UserRepository {
+	return &UserRepository{}
+}
+
 // GetUserByEmail возвращает Id, email, PasswordHash пользователя
-func GetUserByEmail(email string) (*User, error) {
+func (r *UserRepository) GetUserByEmail(email string) (*User, error) {
 
 	//Тут реализовать получение информации о юзере из БД
 	if email != "domaales@gmail.com" {
@@ -23,7 +31,7 @@ func GetUserByEmail(email string) (*User, error) {
 }
 
 // CheckUserByEmail ищет пользовтеля в базе данных и возвращает true если найден или false если не найден
-func CheckUserByEmail(email string) bool {
+func (r *UserRepository) CheckUserByEmail(email string) bool {
 
 	//Тут реализовать поиск юзера в БД
 
@@ -36,7 +44,7 @@ func CheckUserByEmail(email string) bool {
 }
 
 // AddUser добавляет пользователя в базу данных и возвращает его id
-func AddUser(email string, passwordHash string) (userId int, err error) {
+func (r *UserRepository) AddUser(email string, passwordHash string) (userId int, err error) {
 
 	//Тут реализовать добавление пользователя в базу данных
 	return 1, nil
